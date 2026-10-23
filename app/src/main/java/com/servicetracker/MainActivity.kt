@@ -4,13 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.servicetracker.ui.DeviceViewModel
+import com.servicetracker.ui.screens.DeviceEditScreen
+import com.servicetracker.ui.screens.DeviceListScreen
 import com.servicetracker.ui.theme.ServiceTrackerTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +22,40 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ServiceTrackerTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                ServiceTrackerNavHost()
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+object Routes {
+    const val LIST = "list"
+    const val EDIT = "edit/{id}"
+    fun edit(id: Long = 0L) = "edit/$id"
 }
 
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    ServiceTrackerTheme {
-        Greeting("Android")
+fun ServiceTrackerNavHost() {
+    val navController = rememberNavController()
+    val viewModel: DeviceViewModel = viewModel(factory = DeviceViewModel.Factory)
+
+    NavHost(navController = navController, startDestination = Routes.LIST) {
+        composable(Routes.LIST) {
+            DeviceListScreen(
+                viewModel = viewModel,
+                onAddClick = { navController.navigate(Routes.edit()) },
+                onDeviceClick = { id -> navController.navigate(Routes.edit(id)) }
+            )
+        }
+        composable(
+            Routes.EDIT,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { entry ->
+            DeviceEditScreen(
+                deviceId = entry.arguments?.getLong("id") ?: 0L,
+                viewModel = viewModel,
+                onDone = { navController.popBackStack() }
+            )
+        }
     }
 }
