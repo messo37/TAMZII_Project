@@ -11,16 +11,17 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun deviceDao(): DeviceDao
 
     companion object {
-        @Volatile
         private var instance: AppDatabase? = null
 
-        fun getInstance(context: Context): AppDatabase =
-            instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
+        fun getInstance(context: Context): AppDatabase {
+            if (instance == null) {
+                instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "servicetracker.db"
-                ).build().also { instance = it }
+                ).build()
             }
+            return instance!!
+        }
     }
 }

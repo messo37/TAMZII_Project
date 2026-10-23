@@ -6,12 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.servicetracker.ui.DeviceViewModel
+import com.servicetracker.ui.screens.DeviceDetailScreen
 import com.servicetracker.ui.screens.DeviceEditScreen
 import com.servicetracker.ui.screens.DeviceListScreen
 import com.servicetracker.ui.theme.ServiceTrackerTheme
@@ -22,37 +21,38 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ServiceTrackerTheme {
-                ServiceTrackerNavHost()
+                AppNavigation()
             }
         }
     }
 }
 
-object Routes {
-    const val LIST = "list"
-    const val EDIT = "edit/{id}"
-    fun edit(id: Long = 0L) = "edit/$id"
-}
-
 @Composable
-fun ServiceTrackerNavHost() {
+fun AppNavigation() {
     val navController = rememberNavController()
-    val viewModel: DeviceViewModel = viewModel(factory = DeviceViewModel.Factory)
+    val viewModel: DeviceViewModel = viewModel()
 
-    NavHost(navController = navController, startDestination = Routes.LIST) {
-        composable(Routes.LIST) {
+    NavHost(navController = navController, startDestination = "list") {
+        composable("list") {
             DeviceListScreen(
                 viewModel = viewModel,
-                onAddClick = { navController.navigate(Routes.edit()) },
-                onDeviceClick = { id -> navController.navigate(Routes.edit(id)) }
+                onAddClick = { navController.navigate("edit/0") },
+                onDeviceClick = { id -> navController.navigate("detail/$id") }
             )
         }
-        composable(
-            Routes.EDIT,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { entry ->
+        composable("detail/{id}") { entry ->
+            val id = entry.arguments?.getString("id")?.toLong() ?: 0L
+            DeviceDetailScreen(
+                deviceId = id,
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onEdit = { navController.navigate("edit/$id") }
+            )
+        }
+        composable("edit/{id}") { entry ->
+            val id = entry.arguments?.getString("id")?.toLong() ?: 0L
             DeviceEditScreen(
-                deviceId = entry.arguments?.getLong("id") ?: 0L,
+                deviceId = id,
                 viewModel = viewModel,
                 onDone = { navController.popBackStack() }
             )
