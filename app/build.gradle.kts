@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.servicetracker"
-        minSdk = 26
+        minSdk = 28
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -65,5 +65,4 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    implementation(libs.coil.compose)
 }
