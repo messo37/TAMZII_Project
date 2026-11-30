@@ -46,6 +46,7 @@ fun DeviceEditScreen(
     onDone: () -> Unit
 ) {
     val context = LocalContext.current
+    val scanner = GmsBarcodeScanning.getClient(context)
 
     var original by remember { mutableStateOf<Device?>(null) }
     var name by rememberSaveable { mutableStateOf("") }
@@ -144,6 +145,14 @@ fun DeviceEditScreen(
                 label = { Text("Sériové číslo") },
                 modifier = Modifier.fillMaxWidth()
             )
+            Button(onClick = {
+                scanner.startScan()
+                    .addOnSuccessListener { barcode ->
+                        serialNumber = barcode.rawValue ?: ""
+                    }
+            }) {
+                Text("Skenovať sériové číslo")
+            }
             OutlinedTextField(
                 value = customer,
                 onValueChange = { customer = it },
