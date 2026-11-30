@@ -1,4 +1,4 @@
-package com.servicetracker.ui.screens
+package com.servicetracker.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

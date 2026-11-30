@@ -1,4 +1,4 @@
-package com.servicetracker.ui.screens
+package com.servicetracker.ui.device
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,8 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.servicetracker.data.Device
+import com.servicetracker.data.device.Device
 import com.servicetracker.ui.DeviceViewModel
+import com.servicetracker.ui.components.DevicePhoto
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

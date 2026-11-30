@@ -1,4 +1,4 @@
-package com.servicetracker.data
+package com.servicetracker.data.device
 
 class DeviceRepository(private val dao: DeviceDao) {
 

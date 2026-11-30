@@ -10,9 +10,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.servicetracker.ui.DeviceViewModel
-import com.servicetracker.ui.screens.DeviceDetailScreen
-import com.servicetracker.ui.screens.DeviceEditScreen
-import com.servicetracker.ui.screens.DeviceListScreen
+import com.servicetracker.ui.device.DeviceDetailScreen
+import com.servicetracker.ui.device.DeviceEditScreen
+import com.servicetracker.ui.device.DeviceListScreen
+import com.servicetracker.ui.record.RecordEditScreen
 import com.servicetracker.ui.theme.ServiceTrackerTheme
 
 class MainActivity : ComponentActivity() {
@@ -46,13 +47,25 @@ fun AppNavigation() {
                 deviceId = id,
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
-                onEdit = { navController.navigate("edit/$id") }
+                onEdit = { navController.navigate("edit/$id") },
+                onAddRecord = { navController.navigate("record/$id/0") },
+                onRecordClick = { recordId -> navController.navigate("record/$id/$recordId") }
             )
         }
         composable("edit/{id}") { entry ->
             val id = entry.arguments?.getString("id")?.toLong() ?: 0L
             DeviceEditScreen(
                 deviceId = id,
+                viewModel = viewModel,
+                onDone = { navController.popBackStack() }
+            )
+        }
+        composable("record/{deviceId}/{recordId}") { entry ->
+            val deviceId = entry.arguments?.getString("deviceId")?.toLong() ?: 0L
+            val recordId = entry.arguments?.getString("recordId")?.toLong() ?: 0L
+            RecordEditScreen(
+                deviceId = deviceId,
+                recordId = recordId,
                 viewModel = viewModel,
                 onDone = { navController.popBackStack() }
             )

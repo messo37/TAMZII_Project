@@ -1,4 +1,4 @@
-package com.servicetracker.ui.screens
+package com.servicetracker.ui.device
 
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,8 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.servicetracker.data.Device
+import com.servicetracker.data.device.Device
 import com.servicetracker.ui.DeviceViewModel
+import com.servicetracker.ui.components.DevicePhoto
 import com.servicetracker.util.PhotoStorage
 
 @OptIn(ExperimentalMaterial3Api::class)

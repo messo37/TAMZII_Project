@@ -1,4 +1,4 @@
-package com.servicetracker.data
+package com.servicetracker.data.device
 
 import androidx.room.Dao
 import androidx.room.Delete

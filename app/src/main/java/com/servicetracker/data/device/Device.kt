@@ -1,4 +1,4 @@
-package com.servicetracker.data
+package com.servicetracker.data.device
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

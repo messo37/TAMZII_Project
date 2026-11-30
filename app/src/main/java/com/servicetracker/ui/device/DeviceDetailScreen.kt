@@ -1,5 +1,6 @@
-package com.servicetracker.ui.screens
+package com.servicetracker.ui.device
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -31,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.servicetracker.data.Device
+import com.servicetracker.data.device.Device
+import com.servicetracker.data.record.ServiceRecord
 import com.servicetracker.ui.DeviceViewModel
+import com.servicetracker.ui.components.DevicePhoto
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -42,13 +47,17 @@ fun DeviceDetailScreen(
     deviceId: Long,
     viewModel: DeviceViewModel,
     onBack: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    onAddRecord: () -> Unit,
+    onRecordClick: (Long) -> Unit
 ) {
     var device by remember { mutableStateOf<Device?>(null) }
+    var records by remember { mutableStateOf(listOf<ServiceRecord>()) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(deviceId) {
         device = viewModel.getDevice(deviceId)
+        records = viewModel.getRecords(deviceId)
     }
 
     Scaffold(
@@ -94,13 +103,24 @@ fun DeviceDetailScreen(
                 InfoRow("Umiestnenie", d.location)
                 InfoRow("Poznámka", d.note)
                 InfoRow("Pridané", SimpleDateFormat("d. M. yyyy HH:mm").format(Date(d.createdAt)))
+
+                Text("História zásahov", style = MaterialTheme.typography.titleMedium)
+                Button(onClick = onAddRecord) {
+                    Text("Pridať zásah")
+                }
+                if (records.isEmpty()) {
+                    Text("Zatiaľ žiadne zásahy")
+                }
+                records.forEach { record ->
+                    RecordRow(record = record, onClick = { onRecordClick(record.id) })
+                }
             }
 
             if (showDeleteDialog) {
                 AlertDialog(
                     onDismissRequest = { showDeleteDialog = false },
                     title = { Text("Zmazať zariadenie?") },
-                    text = { Text("Zariadenie aj jeho fotka budú odstránené.") },
+                    text = { Text("Zariadenie, jeho fotka aj zásahy budú odstránené.") },
                     confirmButton = {
                         TextButton(onClick = { viewModel.delete(d, onBack) }) {
                             Text("Zmazať")
@@ -123,5 +143,22 @@ fun InfoRow(label: String, value: String) {
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(value, style = MaterialTheme.typography.bodyLarge)
         HorizontalDivider(Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+fun RecordRow(record: ServiceRecord, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Text(record.description, style = MaterialTheme.typography.titleMedium)
+            Text(SimpleDateFormat("d. M. yyyy HH:mm").format(Date(record.createdAt)))
+            if (record.note.isNotBlank()) {
+                Text(record.note)
+            }
+        }
     }
 }
