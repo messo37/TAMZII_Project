@@ -156,6 +156,7 @@ fun RecordRow(record: ServiceRecord, onClick: () -> Unit) {
         Column(Modifier.padding(12.dp)) {
             Text(record.description, style = MaterialTheme.typography.titleMedium)
             Text(SimpleDateFormat("d. M. yyyy HH:mm").format(Date(record.createdAt)))
+            Text(if (record.done) "Hotové" else "Otvorené")
             if (record.note.isNotBlank()) {
                 Text(record.note)
             }

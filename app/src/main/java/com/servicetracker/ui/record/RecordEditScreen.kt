@@ -25,6 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.servicetracker.data.record.ServiceRecord
 import com.servicetracker.ui.DeviceViewModel
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.Alignment
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,6 +41,7 @@ fun RecordEditScreen(
     var original by remember { mutableStateOf<ServiceRecord?>(null) }
     var description by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf("") }
+    var done by rememberSaveable { mutableStateOf(false) }
     var descriptionError by remember { mutableStateOf(false) }
 
     LaunchedEffect(recordId) {
@@ -46,6 +51,7 @@ fun RecordEditScreen(
             if (description.isEmpty()) {
                 description = record.description
                 note = record.note
+                done = record.done
             }
         }
     }
@@ -85,6 +91,13 @@ fun RecordEditScreen(
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth()
             )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(
+                    checked = done,
+                    onCheckedChange = { done = it }
+                )
+                Text("Hotové")
+            }
             Button(
                 onClick = {
                     if (description.isBlank()) {
@@ -92,7 +105,8 @@ fun RecordEditScreen(
                     } else {
                         val record = (original ?: ServiceRecord(deviceId = deviceId, description = "")).copy(
                             description = description,
-                            note = note
+                            note = note,
+                            done = done
                         )
                         viewModel.saveRecord(record, onDone)
                     }
@@ -100,6 +114,16 @@ fun RecordEditScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Uložiť")
+            }
+
+            val existing = original
+            if (existing != null) {
+                OutlinedButton(
+                    onClick = { viewModel.deleteRecord(existing, onDone) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Zmazať zásah")
+                }
             }
         }
     }
