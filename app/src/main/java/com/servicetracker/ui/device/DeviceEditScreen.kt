@@ -36,6 +36,7 @@ import com.servicetracker.data.device.Device
 import com.servicetracker.ui.DeviceViewModel
 import com.servicetracker.ui.components.DevicePhoto
 import com.servicetracker.util.PhotoStorage
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
